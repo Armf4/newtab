@@ -1062,6 +1062,17 @@ body.panel-dragging,body.panel-dragging *{cursor:grabbing !important}
   transition:transform .64s cubic-bezier(.34,1.56,.64,1),width .64s cubic-bezier(.34,1.56,.64,1),height .64s cubic-bezier(.34,1.56,.64,1),opacity .2s; /* Jelly Spring: พุ่งเลยเป้าแล้วเด้งกลับ */
 }
 .side-lens.show{opacity:1}
+/* Liquid Scroll แบบ 4: แรงเลื่อนส่งคลื่นผ่านรายการทีละแถว */
+.side.glass .side-list.liquid-wave .tile,
+.side.glass .side-list.liquid-wave .fold-toggle,
+.side.glass .side-list.liquid-wave .add-tile{
+  transition:background .2s,translate .34s cubic-bezier(.2,.9,.3,1);
+}
+@media (prefers-reduced-motion:reduce){
+  .side.glass .side-list.liquid-wave .tile,
+  .side.glass .side-list.liquid-wave .fold-toggle,
+  .side.glass .side-list.liquid-wave .add-tile{transition:none}
+}
 .side.glass .tile,.side.glass .fold-toggle,.side.glass .fold-btn{position:relative;z-index:1}
 @media (hover:hover){
   .side.glass .side-lens{display:block}
@@ -2460,6 +2471,36 @@ applySideStyle('glass'); /* ล็อกเป็น Liquid Glass อย่า�
   list.appendChild(lens);
 })();
 
+/* ---------- Liquid Scroll แบบ 4: คลื่นไล่ผ่านแถวทางลัดตามแรงเลื่อน ---------- */
+(function () {
+  const list = $('#tiles');
+  let lastTop = list.scrollTop;
+  let frame = 0;
+  let settleTimer = 0;
+  const waveItems = () => list.querySelectorAll('a.tile, .fold-toggle, .add-tile');
+  list.classList.add('liquid-wave');
+  list.addEventListener('scroll', () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const delta = list.scrollTop - lastTop;
+      lastTop = list.scrollTop;
+      if (!delta) return;
+      const direction = Math.sign(delta);
+      const listTop = list.getBoundingClientRect().top + list.clientTop;
+      waveItems().forEach(el => {
+        const distance = Math.abs(el.getBoundingClientRect().top - listTop);
+        const strength = Math.max(0, 1 - distance / 210);
+        const offset = Math.round(direction * strength * 8 * 10) / 10;
+        el.style.translate = offset ? `${offset}px 0` : '';
+      });
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        waveItems().forEach(el => { el.style.translate = ''; });
+      }, 190);
+    });
+  }, { passive: true });
+})();
 /* ---------- อนิเมชันปุ่มเป็นหยดน้ำ: หยดตกกลางจุดที่กด + วงคลื่นกระจาย + ปุ่มเด้งยวบแบบเจลลี่ ---------- */
 (function () {
   const SEL = '.theme-btn,.sys-btn,.color-btn,.menu-btn,.tools-toggle,.pt-btn,.btn,form.search button,.add-tile,.seg button';
