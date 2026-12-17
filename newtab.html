@@ -1202,7 +1202,6 @@ body.panel-dragging,body.panel-dragging *{cursor:grabbing !important}
     <header>
       <button class="menu-btn" id="menuBtn" type="button" title="ทางลัด" aria-label="เปิดแถบทางลัด" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="header-actions">
-        <button class="sys-btn" id="pushTestBtn" type="button">🔔 </button>
         <button class="theme-btn" id="theme" type="button">โหมดมืด</button>
         <button class="color-btn" id="colorBtn" type="button" title="เปลี่ยนสี" aria-label="เปลี่ยนสีหลัก"><i></i></button>
         <div class="color-pop" id="colorPop" hidden></div>
@@ -1939,14 +1938,6 @@ $('#subBtn').onclick = async () => {
   } catch { alert('เปิดการแจ้งเตือนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'); }
 };
 
-$('#pushTestBtn').onclick = async () => {
-  if (!isSubscribed) { alert('กรุณากด "เปิดแจ้งเตือน" ก่อนทดสอบ'); return; }
-  try {
-    const sub = await (await getReg()).pushManager.getSubscription();
-    const r = sub && await postSync('POST', { sub: sub.toJSON(), test: true });
-    if (!r || !r.ok) alert('ส่งการแจ้งเตือนทดสอบไม่สำเร็จ');
-  } catch { alert('ส่งการแจ้งเตือนทดสอบไม่สำเร็จ'); }
-};
 
 (async () => {
   if (!isSubscribed) return;
